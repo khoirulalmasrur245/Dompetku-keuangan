@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0d0f1a" />
+    <title>🎙️ DompetKu Voice — Keuangan Pribadi</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0d0f1a;
+            color: #e8edf5;
+            min-height: 100vh;
+            padding: 16px 16px 100px 16px;
+            padding-bottom: 120px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0 20px 0;
+        }
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo i {
+            -webkit-text-fill-color: #ffd200;
+            margin-right: 8px;
+        }
+        .saldo-besar {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            margin-bottom: 20px;
+        }
+        .saldo-besar .label {
+            font-size: 14px;
+            color: #8899aa;
+            letter-spacing: 1px;
+        }
+        .saldo-besar .nilai {
+            font-size: 36px;
+            font-weight: 700;
+            color: #ffd700;
+            margin-top: 4px;
+        }
+        .saldo-besar .sub {
+            font-size: 13px;
+            color: #66bb88;
+            margin-top: 6px;
+        }
+        .row-dua {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .card-kecil {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 18px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .card-kecil .icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        .card-kecil .label {
+            font-size: 12px;
+            color: #8899aa;
+        }
+        .card-kecil .value {
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+        .card-kecil .value.masuk {
+            color: #66dd99;
+        }
+        .card-kecil .value.keluar {
+            color: #ff6b6b;
+        }
+        .form-card {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 20px;
+        }
+        .form-card h3 {
+            font-size: 16px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            font-size: 13px;
+            color: #8899aa;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: 0.2s;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #ffd700;
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.12);
+        }
+        .form-group input::placeholder {
+            color: #556;
+        }
+        .row-dua-input {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 16px;
+            background: linear-gradient(135deg, #f7971e, #ffd200);
+            color: #0d0f1a;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: #fff;
+        }
+        .btn-voice {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: #fff;
+            position: relative;
+        }
+        .btn-voice.listening {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            animation: pulse 0.8s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        .btn-voice i {
+            font-size: 18px;
+        }
+        .list-card {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 20px;
+        }
+        .list-card h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: space-between;
+        }
+        .list-card h3 span {
+            font-weight: 400;
+            font-size: 13px;
+            color: #8899aa;
+        }
+        .item-transaksi {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .item-transaksi:last-child {
+            border-bottom: none;
+        }
+        .item-left {
+            display: flex;
+            flex-direction: column;
+        }
+        .item-left .desc {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .item-left .cat {
+            font-size: 12px;
+            color: #8899aa;
+        }
+        .item-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .item-right .jumlah {
+            font-weight: 700;
+            font-size: 15px;
+        }
+        .item-right .jumlah.masuk {
+            color: #66dd99;
+        }
+        .item-right .jumlah.keluar {
+            color: #ff6b6b;
+        }
+        .btn-hapus-item {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            opacity: 0.5;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+        }
+        .btn-hapus-item:active {
+            opacity: 1;
+        }
+        .kosong {
+            text-align: center;
+            padding: 30px 0;
+            color: #556;
+            font-size: 14px;
+        }
+        .chart-mini {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+            align-items: end;
+            height: 70px;
+        }
+        .chart-mini .bar {
+            flex: 1;
+            border-radius: 6px 6px 0 0;
+            background: linear-gradient(180deg, #ffd700, #f7971e);
+            min-height: 4px;
+            transition: height 0.3s;
+            max-width: 30px;
+        }
+        .chart-mini .bar-label {
+            font-size: 9px;
+            color: #667;
+            text-align: center;
+            margin-top: 4px;
+        }
+        .chart-mini-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .footer-actions {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 16px 20px 16px;
+            background: rgba(13, 15, 26, 0.92);
+            backdrop-filter: blur(16px);
+            display: flex;
+            gap: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .footer-actions .btn {
+            flex: 1;
+            padding: 14px;
+            font-size: 14px;
+            margin: 0;
+        }
+        .footer-actions .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: #e8edf5;
+        }
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 12px 24px;
+            border-radius: 60px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 999;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        .voice-status {
+            text-align: center;
+            font-size: 12px;
+            color: #a29bfe;
+            margin-top: 6px;
+            min-height: 20px;
+        }
+        .voice-status i {
+            margin-right: 4px;
+        }
+        .row-tiga {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+        .btn-small {
+            padding: 10px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">✅ Berhasil!</div>
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="logo"><i class="fas fa-coins"></i> DompetKu</div>
+        <div style="font-size:13px; color:#667;">
+            <i class="fas fa-calendar-alt"></i> <span id="tanggalHari"></span>
+        </div>
+    </div>
+
+    <!-- SALDO UTAMA -->
+    <div class="saldo-besar">
+        <div class="label">💰 TOTAL SALDO</div>
+        <div class="nilai" id="totalSaldo">Rp 0</div>
+        <div class="sub" id="targetInfo">🎯 Target: Rp 5.000.000 — 0% tercapai</div>
+    </div>
+
+    <!-- RINGKASAN -->
+    <div class="row-dua">
+        <div class="card-kecil">
+            <div class="icon">📥</div>
+            <div class="label">Pemasukan</div>
+            <div class="value masuk" id="totalMasuk">Rp 0</div>
+        </div>
+        <div class="card-kecil">
+            <div class="icon">📤</div>
+            <div class="label">Pengeluaran</div>
+            <div class="value keluar" id="totalKeluar">Rp 0</div>
+        </div>
+    </div>
+
+    <!-- FORM TAMBAH -->
+    <div class="form-card">
+        <h3><i class="fas fa-pen" style="color:#ffd700;"></i> Tambah Transaksi</h3>
+        
+        <!-- VOICE BUTTON -->
+        <button class="btn btn-voice" id="btnVoice"><i class="fas fa-microphone"></i> 🎙️ Bicara untuk Tambah</button>
+        <div class="voice-status" id="voiceStatus"><i class="fas fa-info-circle"></i> Tekan tombol mikrofon, lalu bicara</div>
+        
+        <div class="form-group" style="margin-top:12px;">
+            <label>📌 Deskripsi</label>
+            <input type="text" id="desc" placeholder="Misal: Gaji, Makan..." />
+        </div>
+        <div class="row-dua-input">
+            <div class="form-group">
+                <label>💰 Jumlah (Rp)</label>
+                <input type="number" id="amount" placeholder="0" />
+            </div>
+            <div class="form-group">
+                <label>📂 Kategori</label>
+                <select id="category">
+                    <option value="Makanan">🍔 Makanan</option>
+                    <option value="Transportasi">🚗 Transportasi</option>
+                    <option value="Tagihan">⚡ Tagihan</option>
+                    <option value="Belanja">🛍️ Belanja</option>
+                    <option value="Gaji">💰 Gaji</option>
+                    <option value="Lainnya">📦 Lainnya</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>🔄 Tipe</label>
+            <select id="type">
+                <option value="masuk">📥 Pemasukan</option>
+                <option value="keluar">📤 Pengeluaran</option>
+            </select>
+        </div>
+        <button class="btn" id="btnTambah"><i class="fas fa-plus"></i> Tambahkan</button>
+    </div>
+
+    <!-- GRAFIK MINI -->
+    <div class="list-card">
+        <h3><i class="fas fa-chart-bar" style="color:#ffd700;"></i> Pengeluaran per Kategori <span>7 hari terakhir</span></h3>
+        <div id="chartContainer" style="min-height:80px;">
+            <div class="kosong">Belum ada data pengeluaran</div>
+        </div>
+    </div>
+
+    <!-- DAFTAR TRANSAKSI -->
+    <div class="list-card" style="margin-bottom:100px;">
+        <h3>
+            <span><i class="fas fa-list-ul"></i> Riwayat</span>
+            <span id="jumlahTransaksi" style="font-weight:400;">0 transaksi</span>
+        </h3>
+        <div id="listContainer">
+            <div class="kosong">Belum ada transaksi</div>
+        </div>
+    </div>
+
+    <!-- FOOTER FIXED -->
+    <div class="footer-actions">
+        <button class="btn btn-secondary" id="btnReset"><i class="fas fa-trash-alt"></i> Reset</button>
+        <button class="btn" id="btnExport"><i class="fas fa-download"></i> Export</button>
+    </div>
+
+    <script>
+        // ============================================================
+        // DOMPETKU VOICE — FULL JAVASCRIPT 100% JADI
+        // ============================================================
+
+        // --- STATE ---
+        let transactions = [];
+        let recognition = null;
+        let isListening = false;
+
+        // --- LOAD / SAVE ---
+        function loadData() {
+            const stored = localStorage.getItem('dompetku_data');
+            if (stored) {
+                try { transactions = JSON.parse(stored); } catch (e) { transactions = []; }
+            } else {
+                transactions = [{
+                    id: Date.now() - 86400000 * 2,
+                    desc: 'Gaji Bulanan',
+                    amount: 5000000,
+                    type: 'masuk',
+                    category: 'Gaji',
+                    date: new Date(Date.now() - 86400000 * 2).toISOString()
+                }, {
+                    id: Date.now() - 86400000,
+                    desc: 'Makan Siang',
+                    amount: 45000,
+                    type: 'keluar',
+                    category: 'Makanan',
+                    date: new Date(Date.now() - 86400000).toISOString()
+                }, {
+                    id: Date.now(),
+                    desc: 'Bensin',
+                    amount: 30000,
+                    type: 'keluar',
+                    category: 'Transportasi',
+                    date: new Date().toISOString()
+                }];
+                saveData();
+            }
+            renderAll();
+        }
+
+        function saveData() {
+            localStorage.setItem('dompetku_data', JSON.stringify(transactions));
+        }
+
+        // --- HELPERS ---
+        function formatRp(num) {
+            return 'Rp ' + Number(num).toLocaleString('id-ID');
+        }
+
+        function getToday() {
+            const d = new Date();
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2,
+            '0');
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '-';
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(text).replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // --- TOAST ---
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => t.classList.remove('show'), 1800);
+        }
+
+        // --- RENDER ALL ---
+        function renderAll() {
+            renderStats();
+            renderList();
+            renderChart();
+            renderDate();
+            renderCount();
+        }
+
+        function renderDate() {
+            const d = new Date();
+            const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            document.getElementById('tanggalHari').textContent = d.getDate() + ' ' + bulan[d.getMonth()] + ' ' + d
+            .getFullYear();
+        }
+
+        function renderCount() {
+            document.getElementById('jumlahTransaksi').textContent = transactions.length + ' transaksi';
+        }
+
+        // --- STATS ---
+        function renderStats() {
+            let masuk = 0,
+                keluar = 0;
+            transactions.forEach(t => {
+                const amt = Number(t.amount) || 0;
+                if (t.type === 'masuk') masuk += amt;
+                else keluar += amt;
+            });
+            const saldo = masuk - keluar;
+
+            document.getElementById('totalSaldo').textContent = formatRp(saldo);
+            document.getElementById('totalMasuk').textContent = formatRp(masuk);
+            document.getElementById('totalKeluar').textContent = formatRp(keluar);
+
+            const target = 5000000;
+            const progress = Math.min(100, (saldo / target) * 100);
+            document.getElementById('targetInfo').textContent =
+                '🎯 Target: ' + formatRp(target) + ' — ' + Math.floor(progress) + '% tercapai' +
+                (saldo >= target ? ' 🎉 SELESAI!' : '');
+        }
+
+        // --- LIST ---
+        function renderList() {
+            const container = document.getElementById('listContainer');
+            if (transactions.length === 0) {
+                container.innerHTML = '<div class="kosong">Belum ada transaksi</div>';
+                return;
+            }
+            const sorted = [...transactions].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+            let html = '';
+            sorted.slice(0, 50).forEach(t => {
+                const amt = Number(t.amount) || 0;
+                const isMasuk = t.type === 'masuk';
+                const cls = isMasuk ? 'masuk' : 'keluar';
+                const sign = isMasuk ? '+' : '-';
+                const dateStr = t.date ? new Date(t.date).toLocaleDateString('id-ID') : '-';
+                html += `
+                    <div class="item-transaksi">
+                        <div class="item-left">
+                            <span class="desc">${escapeHtml(t.desc || 'Tanpa judul')}</span>
+                            <span class="cat">${escapeHtml(t.category || 'Lainnya')} • ${dateStr}</span>
+                        </div>
+                        <div class="item-right">
+                            <span class="jumlah ${cls}">${sign} ${formatRp(amt)}</span>
+                            <button class="btn-hapus-item" data-id="${t.id}"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+
+            document.querySelectorAll('.btn-hapus-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = Number(this.dataset.id);
+                    if (confirm('Hapus transaksi ini?')) {
+                        transactions = transactions.filter(t => t.id !== id);
+                        saveData();
+                        renderAll();
+                        showToast('🗑️ Transaksi dihapus');
+                    }
+                });
+            });
+        }
+
+        // --- CHART ---
+        function renderChart() {
+            const container = document.getElementById('chartContainer');
+            const now = new Date();
+            const last7 = [];
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(now);
+                d.setDate(d.getDate() - i);
+                last7.push(d.toISOString().slice(0, 10));
+            }
+
+            const filtered = transactions.filter(t => {
+                if (t.type !== 'keluar') return false;
+                if (!t.date) return false;
+                return last7.includes(t.date.slice(0, 10));
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="kosong">Belum ada pengeluaran 7 hari terakhir</div>';
+                return;
+            }
+
+            const catMap = {};
+            filtered.forEach(t => {
+                const cat = t.category || 'Lainnya';
+                const amt = Number(t.amount) || 0;
+                catMap[cat] = (catMap[cat] || 0) + amt;
+            });
+
+            const entries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+            const maxVal = Math.max(...entries.map(e => e[1]), 1);
+
+            let html =
+                '<div style="display:flex; gap:8px; align-items:end; height:80px; padding-top:4px; overflow-x:auto;">';
+            entries.forEach(([cat, total]) => {
+                const pct = Math.max(6, (total / maxVal) * 70);
+                html += `
+                    <div style="flex:1; display:flex; flex-direction:column; align-items:center; min-width:44px;">
+                        <div style="width:28px; border-radius:6px 6px 0 0; background:linear-gradient(180deg,#ffd700,#f7971e); height:${pct}px; transition:height 0.3s;"></div>
+                        <span style="font-size:9px; color:#8899aa; margin-top:4px;">${cat.slice(0,6)}</span>
+                        <span style="font-size:7px; color:#ffd700;">${formatRp(total)}</span>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // ============================================================
+        // 🎙️ VOICE RECOGNITION - FITUR UTAMA
+        // ============================================================
+
+        function initVoice() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                document.getElementById('voiceStatus').textContent = '⚠️ Browser tidak mendukung voice input. Pakai Chrome!';
+                document.getElementById('btnVoice').disabled = true;
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'id-ID';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = function() {
+                isListening = true;
+                const btn = document.getElementById('btnVoice');
+                btn.classList.add('listening');
+                btn.innerHTML = '<i class="fas fa-stop-circle"></i> 🎙️ Mendengarkan...';
+                document.getElementById('voiceStatus').innerHTML = '<i class="fas fa-circle" style="color:#ff6b6b;"></i> Dengarkan... Bicara sekarang!';
+                showToast('🎙️ Dengarkan...');
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript.toLowerCase().trim();
+                document.getElementById('voiceStatus').innerHTML = '<i class="fas fa-check" style="color:#66dd99;"></i> Dengar: "' + transcript + '"';
+                processVoiceCommand(transcript);
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Voice error:', event.error);
+                let msg = '❌ Error: ';
+                if (event.error === 'not-allowed') msg += 'Izin mikrofon ditolak!';
+                else if (event.error === 'no-speech') msg += 'Tidak ada suara terdeteksi. Coba lagi!';
+                else msg += event.error;
+                document.getElementById('voiceStatus').textContent = msg;
+                showToast(msg);
+                resetVoiceButton();
+            };
+
+            recognition.onend = function() {
+                resetVoiceButton();
+                if (!document.getElementById('voiceStatus').textContent.includes('Dengar')) {
+                    document.getElementById('voiceStatus').textContent = '🎤 Tekan tombol mikrofon, lalu bicara';
+                }
+            };
+        }
+
+        function resetVoiceButton() {
+            isListening = false;
+            const btn = document.getElementById('btnVoice');
+            btn.classList.remove('listening');
+            btn.innerHTML = '<i class="fas fa-microphone"></i> 🎙️ Bicara untuk Tambah';
+        }
+
+        function startVoice() {
+            if (!recognition) {
+                showToast('⚠️ Voice tidak didukung browser ini!');
+                return;
+            }
+            if (isListening) {
+                recognition.stop();
+                return;
+            }
+            try {
+                recognition.start();
+            } catch (e) {
+                showToast('⚠️ Error: ' + e.message);
+                resetVoiceButton();
+            }
+        }
+
+        // --- PROSES PERINTAH SUARA ---
+        function processVoiceCommand(text) {
+            // Deteksi tipe: "tambah pemasukan" atau "tambah pengeluaran"
+            let type = 'masuk';
+            let desc = text;
+            let amount = 0;
+
+            // Cari kata kunci tipe
+            if (text.includes('keluar') || text.includes('pengeluaran') || text.includes('beli') || text.includes('bayar') ||
+                text.includes('makan')) {
+                type = 'keluar';
+            } else if (text.includes('masuk') || text.includes('pemasukan') || text.includes('gaji') || text.includes('terima') ||
+                text.includes('dapat')) {
+                type = 'masuk';
+            } else {
+                // Default: coba tebak dari konteks
+                if (text.includes('gaji') || text.includes('bonus') || text.includes('hadiah')) {
+                    type = 'masuk';
+                } else if (text.includes('makan') || text.includes('belanja') || text.includes('bensin') || text.includes(
+                    'tagihan')) {
+                    type = 'keluar';
+                }
+            }
+
+            // Ekstrak angka (nominal)
+            const angkaRegex = /\d+([.,]\d+)?/g;
+            const angkaDitemukan = text.match(angkaRegex);
+            if (angkaDitemukan) {
+                // Ambil angka pertama yang ditemukan
+                let raw = angkaDitemukan[0].replace(/[,.]/g, '');
+                amount = parseInt(raw);
+                if (isNaN(amount) || amount <= 0) {
+                    // Coba ambil angka kedua
+                    if (angkaDitemukan.length > 1) {
+                        raw = angkaDitemukan[1].replace(/[,.]/g, '');
+                        amount = parseInt(raw);
+                    }
+                }
+                // Hapus angka dari deskripsi
+                desc = text.replace(/\d+([.,]\d+)?/g, '').trim();
+            } else {
+                // Tidak ada angka, coba deteksi dari kata
+                if (text.includes('ribu')) {
+                    const ribuan = text.match(/(\d+)\s*ribu/);
+                    if (ribuan) amount = parseInt(ribuan[1]) * 1000;
+                } else if (text.includes('juta')) {
+                    const jutaan = text.match(/(\d+)\s*juta/);
+                    if (jutaan) amount = parseInt(jutaan[1]) * 1000000;
+                } else if (text.includes('lima')) amount = 5000;
+                else if (text.includes('sepuluh')) amount = 10000;
+                else if (text.includes('dua puluh')) amount = 20000;
+                else if (text.includes('lima puluh')) amount = 50000;
+                else if (text.includes('seratus')) amount = 100000;
+            }
+
+            // Jika amount masih 0, coba ambil dari kata "Rp" atau "rupiah"
+            if (amount === 0) {
+                const rpMatch = text.match(/rp\s*(\d+)/i) || text.match(/rupiah\s*(\d+)/i);
+                if (rpMatch) amount = parseInt(rpMatch[1]);
+            }
+
+            // Bersihkan deskripsi dari kata kunci
+            const keywords = ['tambah', 'masuk', 'keluar', 'pemasukan', 'pengeluaran', 'gaji', 'beli', 'bayar', 'makan',
+                'bensin', 'tagihan', 'belanja', 'terima', 'dapat', 'bonus', 'hadiah', 'rp', 'rupiah', 'ribu', 'juta'
+            ];
+            keywords.forEach(kw => {
+                desc = desc.replace(new RegExp('\\b' + kw + '\\b', 'gi'), '');
+            });
+            desc = desc.replace(/\s+/g, ' ').trim();
+            if (!desc) desc = type === 'masuk' ? 'Pemasukan' : 'Pengeluaran';
+
+            // Deteksi kategori dari kata kunci
+            let category = 'Lainnya';
+            const catMap = {
+                'makan': 'Makanan',
+                'minum': 'Makanan',
+                'restoran': 'Makanan',
+                'bensin': 'Transportasi',
+                'transport': 'Transportasi',
+                'gojek': 'Transportasi',
+                'grab': 'Transportasi',
+                'listrik': 'Tagihan',
+                'air': 'Tagihan',
+                'internet': 'Tagihan',
+                'pulsa': 'Tagihan',
+                'belanja': 'Belanja',
+                'baju': 'Belanja',
+                'sepatu': 'Belanja',
+                'gaji': 'Gaji',
+                'bonus': 'Gaji',
+                'hadiah': 'Gaji'
+            };
+            for (const [key, val] of Object.entries(catMap)) {
+                if (text.includes(key)) {
+                    category = val;
+                    break;
+                }
+            }
+
+            // Jika amount masih 0, gunakan default
+            if (amount === 0 || isNaN(amount)) {
+                amount = type === 'masuk' ? 100000 : 50000;
+                showToast('⚠️ Nominal tidak terdeteksi, pakai default ' + formatRp(amount));
+            }
+
+            // Isi form otomatis
+            document.getElementById('desc').value = desc;
+            document.getElementById('amount').value = amount;
+            document.getElementById('type').value = type;
+            document.getElementById('category').value = category;
+
+            // Tambahkan otomatis
+            tambahTransaksi(desc, amount, type, category);
+
+            // Status suara
+            document.getElementById('voiceStatus').innerHTML =
+                '<i class="fas fa-check-circle" style="color:#66dd99;"></i> ✅ "' + desc + '" ' + formatRp(amount) +
+                ' (' + (type === 'masuk' ? 'Pemasukan' : 'Pengeluaran') + ')';
+        }
+
+        // --- TAMBAH TRANSAKSI (DIPANGGIL OLEH VOICE DAN TOMBOL) ---
+        function tambahTransaksi(desc, amount, type, category) {
+            if (!desc || !amount || amount <= 0) {
+                showToast('⚠️ Data tidak lengkap!');
+                return;
+            }
+
+            const newTrans = {
+                id: Date.now(),
+                desc: desc,
+                amount: Number(amount),
+                type: type,
+                category: category || 'Lainnya',
+                date: new Date().toISOString(),
+            };
+
+            transactions.push(newTrans);
+            saveData();
+            renderAll();
+            showToast('✅ ' + desc + ' ' + formatRp(amount) + ' berhasil!');
+        }
+
+        // --- EVENT LISTENERS ---
+
+        // Voice button
+        document.getElementById('btnVoice').addEventListener('click', startVoice);
+
+        // Tambah manual
+        document.getElementById('btnTambah').addEventListener('click', function() {
+            const desc = document.getElementById('desc').value.trim();
+            const amount = document.getElementById('amount').value.trim();
+            const category = document.getElementById('category').value;
+            const type = document.getElementById('type').value;
+
+            if (!desc) {
+                showToast('⚠️ Masukkan deskripsi!');
+                document.getElementById('desc').focus();
+                return;
+            }
+            if (!amount || isNaN(amount) || Number(amount) <= 0) {
+                showToast('⚠️ Masukkan jumlah yang valid!');
+                document.getElementById('amount').focus();
+                return;
+            }
+
+            tambahTransaksi(desc, Number(amount), type, category);
+
+            document.getElementById('desc').value = '';
+            document.getElementById('amount').value = '';
+            document.getElementById('desc').focus();
+
+            const btn = this;
+            btn.innerHTML = '<i class="fas fa-check"></i> Tersimpan!';
+            setTimeout(() => { btn.innerHTML = '<i class="fas fa-plus"></i> Tambahkan'; }, 1000);
+        });
+
+        // Enter key
+        document.getElementById('amount').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') document.getElementById('btnTambah').click();
+        });
+        document.getElementById('desc').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') document.getElementById('amount').focus();
+        });
+
+        // Reset
+        document.getElementById('btnReset').addEventListener('click', function() {
+            if (confirm('⚠️ Yakin hapus SEMUA data?')) {
+                if (confirm('Konfirmasi terakhir: Semua akan hilang!')) {
+                    transactions = [];
+                    saveData();
+                    renderAll();
+                    showToast('🔄 Semua data direset');
+                }
+            }
+        });
+
+        // Export
+        document.getElementById('btnExport').addEventListener('click', function() {
+            if (transactions.length === 0) {
+                showToast('⚠️ Tidak ada data untuk diexport');
+                return;
+            }
+            let csv = 'Deskripsi,Kategori,Tipe,Jumlah,Tanggal\n';
+            transactions.forEach(t => {
+                const amt = Number(t.amount) || 0;
+                csv +=
+                    `"${escapeHtml(t.desc || '-')}","${escapeHtml(t.category || 'Lainnya')}","${t.type === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}",${amt},"${t.date ? new Date(t.date).toLocaleDateString('id-ID') : '-'}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'dompetku_export_' + new Date().toISOString().slice(0, 10) + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('📥 Data berhasil diexport!');
+        });
+
+        // --- INIT ---
+        loadData();
+        initVoice();
+
+        // Auto refresh antar tab
+        setInterval(() => {
+            const stored = localStorage.getItem('dompetku_data');
+            if (stored) {
+                try {
+                    const newData = JSON.parse(stored);
+                    if (JSON.stringify(newData) !== JSON.stringify(transactions)) {
+                        transactions = newData;
+                        renderAll();
+                    }
+                } catch (e) {}
+            }
+        }, 15000);
+
+        console.log('🎙️ DompetKu Voice siap pakai!');
+    </script>
+
+</body>
+</html>
